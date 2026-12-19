@@ -1,0 +1,17 @@
+Conciliador de Contas — alterações de segurança (19/12/2026)
+
+FICHEIROS QUE MUDARAM
+  index.html                  (escape de HTML, CSP, datas, CSV, avisos de erro)
+  vendor/xlsx.full.min.js     SheetJS 0.18.5 -> 0.20.3
+  vendor/LEEME.txt            novo: versões e licenças
+  csp.py                      novo: recalcula a Content-Security-Policy
+
+IMPORTANTE — SEMPRE QUE MEXERES NUM <script> DO index.html
+A CSP tem o hash sha256 de cada script em linha. Se mudares uma vírgula dentro
+de um <script>, o hash deixa de bater certo e o navegador recusa-se a executá-lo:
+a app fica em branco. Depois de qualquer mudança, corre na pasta do projeto:
+
+    python3 csp.py index.html
+
+e volta a enviar o index.html. O script reescreve sozinho a linha da CSP.
+Se precisares de ligar a app a outro domínio, muda a linha CONNECT dentro do csp.py.

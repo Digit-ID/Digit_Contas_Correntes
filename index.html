@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-LCRbcfvzEtea3JSPLwUhgE+QnHwPgomNvK1W0/UGIJ0=' 'sha256-03KOeaOwOhjr4u/ZdVV1d8uiVyePEqGsYetEAcPsozo=' 'sha256-A2OSMLf4X7WAiH/LOTnsDYn42uDFukBzZzrfo4f3MxU=' 'sha256-RSOT00U/pkLyXYsmgMQtdLZiPSbzLCvkJsbcOX/2/Dk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://aucnnpvdbvqwijamjokm.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1C5FD4">
@@ -295,6 +296,13 @@ window.__hideBoot=function(){
   .step .n{flex:0 0 26px;height:26px;border-radius:7px;background:var(--brand-soft);color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
   .step .t{font-size:14px}
   .callout{border-radius:var(--r-chip);padding:12px 14px;margin:10px 0;font-size:13px;border:1px solid}
+  #errbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;width:min(640px,calc(100vw - 28px));
+    background:#fff4ef;color:#5a1d0e;border:1px solid #d9836a;border-radius:12px;padding:14px 44px 14px 16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.22);font-size:13.5px;line-height:1.45}
+  #errbar .errt{display:block;font-weight:700;margin-bottom:2px}
+  #errbar .errd{display:block;margin-top:8px;padding:8px 10px;background:rgba(0,0,0,.06);border-radius:8px;font-size:12px;word-break:break-word;white-space:pre-wrap}
+  #errbar .errx{position:absolute;right:8px;top:6px;width:32px;height:32px;border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer;border-radius:8px}
+  #errbar .errx:hover{background:rgba(0,0,0,.08)}
   .callout.a{background:var(--calloutA-bg);border-color:var(--calloutA-bd)}
   .callout.b{background:var(--calloutB-bg);border-color:var(--calloutB-bd)}
   .callout code,.manual code{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:5px;
@@ -642,6 +650,9 @@ const I18N={
   modalOk:"Percebi",
   detected:"Colunas detetadas — importes: {v} · data: {f} · cabeçalho na linha {r}",
   warnBig:ICON.alert+" ficheiro muito grande: algumas conciliações complexas podem não ter sido procuradas",
+  warnDates:ICON.alert+" {n} data(s) que não consegui ler (linha(s) {l}): essas linhas ficam sem data",
+  errTitle:"Ocorreu um erro inesperado.", errBody:"Os teus ficheiros não saíram do navegador. Recarrega a página e tenta outra vez. Se voltar a acontecer, guarda este texto:",
+  errFile:"Não consegui abrir {n} ficheiro(s): {f}. Pode estar danificado, vazio ou protegido por palavra-passe.", errClose:"Fechar",
   errNoCol:"Não encontrei a coluna de importes 'DEB_CRED'. Verifica o cabeçalho do Excel (vê as Instruções).",
   grpType1:"fatura+pagamento (1:1)", grpTypeN:"pagamento de várias faturas", grpTypeR:"resto que se anula entre si",
   grpRows:"linhas Excel", grpEmpty:"Sem grupos conciliados.",
@@ -786,6 +797,9 @@ const I18N={
   modalOk:"Got it",
   detected:"Detected columns — amounts: {v} · date: {f} · header on row {r}",
   warnBig:ICON.alert+" very large file: some complex reconciliations may not have been searched",
+  warnDates:ICON.alert+" {n} date(s) I could not read (row(s) {l}): those rows are left without a date",
+  errTitle:"An unexpected error occurred.", errBody:"Your files did not leave the browser. Reload the page and try again. If it happens again, keep this text:",
+  errFile:"I could not open {n} file(s): {f}. It may be damaged, empty or password-protected.", errClose:"Close",
   errNoCol:"Couldn't find the amounts column 'DEB_CRED'. Check your Excel header (see Instructions).",
   grpType1:"invoice+payment (1:1)", grpTypeN:"one payment, several invoices", grpTypeR:"remainder that cancels out",
   grpRows:"Excel rows", grpEmpty:"No reconciled groups.",
@@ -930,6 +944,9 @@ const I18N={
   modalOk:"Entendido",
   detected:"Columnas detectadas — importes: {v} · fecha: {f} · cabecera en la fila {r}",
   warnBig:ICON.alert+" fichero muy grande: algunas conciliaciones complejas pueden no haberse buscado",
+  warnDates:ICON.alert+" {n} fecha(s) que no pude leer (fila(s) {l}): esas filas quedan sin fecha",
+  errTitle:"Ha ocurrido un error inesperado.", errBody:"Tus ficheros no han salido del navegador. Recarga la página e inténtalo de nuevo. Si vuelve a pasar, guarda este texto:",
+  errFile:"No pude abrir {n} fichero(s): {f}. Puede estar dañado, vacío o protegido con contraseña.", errClose:"Cerrar",
   errNoCol:"No encontré la columna de importes 'DEB_CRED'. Revisa la cabecera de tu Excel (ver Instrucciones).",
   grpType1:"factura+pago (1:1)", grpTypeN:"un pago, varias facturas", grpTypeR:"resto que se anula entre sí",
   grpRows:"filas Excel", grpEmpty:"Sin grupos conciliados.",
@@ -1006,6 +1023,9 @@ function applyLang(lang){
 }
 
 // ---------------- utilidades ----------------
+/* Segurança: o conteúdo de células, cabeçalhos, nomes de folhas, de ficheiros e de sistemas
+   guardados é sempre tratado como TEXTO. Nunca é interpretado como HTML. */
+function escH(s){ return String(s==null?"":s).replace(/[&<>"'`]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","`":"&#96;"}[c])); }
 function normHeader(v){
   if(v==null) return "";
   return String(v).normalize("NFKD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"").toUpperCase();
@@ -1036,18 +1056,42 @@ function toCents(v){
   if(isNaN(f)) return null;
   return neg? -Math.round(f*100): Math.round(f*100);
 }
+/* Datas. Células de data e números de série do Excel ficam como estavam.
+   Texto: só se aceita o que é inequívoco. Uma data impossível (31/02) NÃO é «corrigida»
+   para outro dia: fica sem data e a app avisa. Formato por omissão: dia/mês/ano. */
+const MESES_TXT={jan:1,ene:1,fev:2,feb:2,mar:3,abr:4,apr:4,mai:5,may:5,jun:6,jul:7,ago:8,aug:8,set:9,sep:9,out:10,oct:10,nov:11,dez:12,dic:12,dec:12};
+function mkData(y,mo,d){
+  y=+y; mo=+mo; d=+d;
+  if(!(y>=1900&&y<=2200&&mo>=1&&mo<=12&&d>=1&&d<=31)) return null;
+  const dt=new Date(y,mo-1,d);
+  return (dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d)?dt:null;   // rejeita 31/02, 30/02, 31/04…
+}
+function ano4(y){ y=String(y); if(y.length===2) return (+y<70?2000:1900)+(+y); return +y; }
 function parseFecha(v){
   if(v==null||v==="") return null;
-  if(v instanceof Date) return v;
+  if(v instanceof Date) return isNaN(v)?null:v;
   if(typeof v==="number"){ // serial de Excel
     const d=new Date(Math.round((v-25569)*86400*1000)); return isNaN(d)?null:d;
   }
-  const s=String(v).trim();
-  let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
-  if(m){let[_,d,mo,y]=m; if(y.length===2)y="20"+y; return new Date(+y,+mo-1,+d);}
-  m=s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
-  if(m){let[_,y,mo,d]=m; return new Date(+y,+mo-1,+d);}
-  const d=new Date(s); return isNaN(d)?null:d;
+  let s=String(v).trim().replace(/\u00a0/g," ");
+  if(!s) return null;
+  const HORA="(?:[ T]+\\d{1,2}:\\d{2}(?::\\d{2}(?:[.,]\\d+)?)?\\s*(?:[AaPp][Mm])?\\s*(?:Z|[+-]\\d{2}:?\\d{2})?)?";
+  let m=s.match(new RegExp("^(\\d{4})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{1,2})"+HORA+"$"));
+  if(m) return mkData(m[1],m[2],m[3]);                       // ano-mês-dia
+  m=s.match(new RegExp("^(\\d{1,2})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{4}|\\d{2})"+HORA+"$"));
+  if(m){
+    const a=+m[1], b=+m[2], y=ano4(m[3]);
+    if(b>12 && a<=12) return mkData(y,a,b);                  // só pode ser mês/dia/ano (ex.: 12/31/2026)
+    return mkData(y,b,a);                                    // dia/mês/ano
+  }
+  m=s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if(m) return mkData(m[1],m[2],m[3]);                       // 20261231
+  const low=s.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  m=low.match(/^(\d{1,2})[\s\-\/.]*(?:de\s+)?([a-z]{3,})\.?[\s\-\/.,]*(?:de\s+)?(\d{4}|\d{2})$/);
+  if(m && MESES_TXT[m[2].slice(0,3)]) return mkData(ano4(m[3]),MESES_TXT[m[2].slice(0,3)],m[1]);   // 31 dez 2026
+  m=low.match(/^([a-z]{3,})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/);
+  if(m && MESES_TXT[m[1].slice(0,3)]) return mkData(m[3],MESES_TXT[m[1].slice(0,3)],m[2]);         // Dec 31, 2026
+  return null;
 }
 function dayDist(a,b){
   if(!a||!b) return 9999;
@@ -1298,7 +1342,19 @@ const PRESETS={
 // ---- sistemas criados pelo utilizador (guardados no navegador) ----
 const SYS_KEY="conciliador_sistemas_v1";
 let CUSTOM={};
-function loadCustom(){ try{ CUSTOM=JSON.parse(localStorage.getItem(SYS_KEY)||"{}")||{}; }catch(e){ CUSTOM={}; } }
+function loadCustom(){
+  CUSTOM={};
+  try{
+    const raw=JSON.parse(localStorage.getItem(SYS_KEY)||"{}");
+    if(!raw||typeof raw!=="object"||Array.isArray(raw)) return;
+    const S=x=>(typeof x==="string"?x:"").slice(0,80);
+    for(const id of Object.keys(raw)){
+      const c=raw[id];
+      if(!/^u_[a-z0-9_]{0,90}$/.test(id)||!c||typeof c!=="object") continue;   // ignora entradas estranhas
+      CUSTOM[id]={nome:S(c.nome),mode:c.mode==="one"?"one":"two",fecha:S(c.fecha),valor:S(c.valor),deb:S(c.deb),cre:S(c.cre)};
+    }
+  }catch(e){ CUSTOM={}; }
+}
 function saveCustom(){ try{ localStorage.setItem(SYS_KEY,JSON.stringify(CUSTOM)); }catch(e){} }
 loadCustom();
 
@@ -1379,7 +1435,7 @@ function procesar(wb, sheetName, filename, aoaCache){
   const ci_deb=modo==="two"?hdr.indexOf(cd):-1;
   const ci_cre=modo==="two"?hdr.indexOf(cc):-1;
   const ci_fecha=cf?hdr.indexOf(cf):-1;
-  const filas=[];
+  const filas=[]; let badDates=0; const badRows=[];
   for(let r=headerRow+1;r<aoa.length;r++){
     const rowArr=aoa[r]||[];
     if(rowArr.every(c=>c==null||c==="")) continue;
@@ -1389,11 +1445,13 @@ function procesar(wb, sheetName, filename, aoaCache){
       const d=toCents(rowArr[ci_deb])||0, c2=toCents(rowArr[ci_cre])||0;
       valor=d-c2;
     }
-    filas.push({row:r, valor, fecha:ci_fecha>=0?parseFecha(rowArr[ci_fecha]):null});
+    const rawF=ci_fecha>=0?rowArr[ci_fecha]:null, fch=ci_fecha>=0?parseFecha(rawF):null;
+    if(ci_fecha>=0 && !fch && rawF!=null && String(rawF).trim()!==""){ badDates++; if(badRows.length<5) badRows.push(r+1); }
+    filas.push({row:r, valor, fecha:fch});
   }
   const cfg={tol:+document.getElementById("tol").value, maxG:+document.getElementById("maxg").value, maxCand:40};
   const resultado=conciliar(filas,cfg);
-  return Object.assign(base,{ci_valor,ci_deb,ci_cre,ci_fecha,resultado,stopped:!!window.__budget_stopped});
+  return Object.assign(base,{ci_valor,ci_deb,ci_cre,ci_fecha,resultado,stopped:!!window.__budget_stopped,badDates,badRows});
 }
 
 // Carrega TODAS as folhas de um ficheiro SEM as processar (rápido).
@@ -1412,6 +1470,37 @@ function addFile(wb, filename, isDemo){
 }
 
 // ---- estado: há ficheiros por processar ou opções alteradas ----
+/* ---- aviso geral de erro: nada falha em silêncio ---- */
+function avisoErro(titulo, corpo, detalhe){
+  try{
+    let b=document.getElementById("errbar");
+    if(!b){
+      b=document.createElement("div"); b.id="errbar"; b.setAttribute("role","alert");
+      const x=document.createElement("button"); x.type="button"; x.className="errx"; x.setAttribute("aria-label",plain("errClose")); x.textContent="×";
+      x.addEventListener("click",()=>b.remove());
+      const tt=document.createElement("b"); tt.className="errt";
+      const bd=document.createElement("div"); bd.className="errb";
+      const dt=document.createElement("code"); dt.className="errd";
+      b.appendChild(x); b.appendChild(tt); b.appendChild(bd); b.appendChild(dt);
+      document.body.appendChild(b);
+    }
+    b.querySelector(".errt").textContent=titulo||"";
+    b.querySelector(".errb").textContent=corpo||"";
+    const dt=b.querySelector(".errd"); dt.textContent=detalhe?String(detalhe).slice(0,300):""; dt.style.display=detalhe?"block":"none";
+  }catch(e){}
+}
+window.avisoErro=avisoErro;
+(function(){
+  let n=0;
+  const mostra=(m)=>{
+    m=String(m||"");
+    if(/ResizeObserver loop/i.test(m)) return;           // aviso inofensivo do navegador
+    if(++n>3) return;                                    // não encher o ecrã
+    avisoErro(plain("errTitle"), plain("errBody"), m);
+  };
+  window.addEventListener("error",e=>{ if(e && (e.message||e.error)) mostra((e.error&&e.error.message)||e.message); });
+  window.addEventListener("unhandledrejection",e=>{ const r=e&&e.reason; mostra((r&&r.message)||r); });
+})();
 let EXECUTADO=false;
 function accao(){ const e=document.getElementById("action"); return e?e.value:"rec"; }
 function marcarPendente(){
@@ -1494,7 +1583,7 @@ function renderChips(){
     const stats=R
       ? `${e.filename} — ${plain("mTotal")}: ${R.total} | ${plain("mOk")}: ${R.ok} | ${plain("mNo")}: ${R.no} | ${plain("mSaldo")}: ${fmtEUR(R.saldo)}`
       : `${e.filename} — ${plain("noRecon")}`;
-    return `<div class="stab ${i===CUR?"active":""}" data-i="${i}" title="${stats}">${ICON.file} ${nome}
+    return `<div class="stab ${i===CUR?"active":""}" data-i="${i}" title="${escH(stats)}">${ICON.file} ${escH(nome)}
        <span class="x" data-x="${i}" title="remover">×</span></div>`;
   }).join("");
   box.querySelectorAll(".stab").forEach(c=>c.addEventListener("click",ev=>{
@@ -1550,14 +1639,17 @@ function render(){
   const aviso = FILES[CUR].stopped
     ? ` · <span style="color:#a6432b;font-weight:600">${t("warnBig")}</span>`
     : "";
+  const avisoD = FILES[CUR].badDates
+    ? ` · <span style="color:#a6432b;font-weight:600">${t("warnDates").replace("{n}",FILES[CUR].badDates).replace("{l}",escH((FILES[CUR].badRows||[]).join(", ")+(FILES[CUR].badDates>(FILES[CUR].badRows||[]).length?"…":"")))}</span>`
+    : "";
   const E=FILES[CUR];
   const valTxt = E.modo==="two"
-    ? `<span class="badge">${E.cd}</span> − <span class="badge">${E.cc}</span>`
-    : `<span class="badge">${cv}</span>`;
+    ? `<span class="badge">${escH(E.cd)}</span> − <span class="badge">${escH(E.cc)}</span>`
+    : `<span class="badge">${escH(cv)}</span>`;
   document.getElementById("detected").innerHTML= resultado
     ? t("detected").replace("{v}",valTxt)
-                   .replace("{f}",`<span class="badge">${cf||"—"}</span>`)
-                   .replace("{r}",headerRow+1) + aviso
+                   .replace("{f}",`<span class="badge">${escH(cf||"—")}</span>`)
+                   .replace("{r}",headerRow+1) + aviso + avisoD
     : `<span class="muted">${t("noRecon")}</span>`;
   const R=resultado?resultado.resumen:null;
   document.getElementById("m-total").textContent=R?R.total:"–";
@@ -1577,13 +1669,14 @@ function render(){
     const a=resultado?resultado.asign.get(r):null;
     let s=`<tr class="${a?(a.conc?"ok":"no"):""}">`;
     for(let i=0;i<cols.length;i++){
-      let v=rowArr[i], cls="";
-      if(v instanceof Date) v=v.toLocaleDateString("pt-PT");
+      const v=rowArr?rowArr[i]:null; let cls="", h;
+      if(v instanceof Date) h=escH(v.toLocaleDateString("pt-PT"));
       else if(typeof v==="number"){
         const txt=(moneyCols.has(i)||!Number.isInteger(v))?fmtMoney(v):String(v);
-        v=`<span class="mono">${txt}</span>`; cls=' class="tnum"';
+        h=`<span class="mono">${escH(txt)}</span>`; cls=' class="tnum"';
       }
-      s+=`<td${cls}>${v==null?"":v}</td>`;
+      else h=escH(v);                         // texto da célula: nunca HTML
+      s+=`<td${cls}>${h}</td>`;
     }
     if(a){
       s+=`<td><span class="pill ${a.conc?"ok":"no"}">${a.conc?t("pillTrue"):t("pillFalse")}</span></td>`;
@@ -1593,7 +1686,7 @@ function render(){
   };
   const cabecalho=()=>{
     let s="<thead><tr>";
-    for(const c of cols) s+=`<th>${c}</th>`;
+    for(const c of cols) s+=`<th>${escH(c)}</th>`;
     return s+(resultado?`<th>${plain("outConc")}</th><th>${plain("outInfo")}</th>`:"")+"</tr></thead><tbody></tbody>";
   };
   // lista de linhas de cada separador (só índices, muito leve)
@@ -2187,10 +2280,42 @@ drop.addEventListener("dragleave",()=>drop.classList.remove("hover"));
 drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("hover");
   if(e.dataTransfer.files.length) leerFicheros(e.dataTransfer.files);});
 file.addEventListener("change",e=>{ if(e.target.files.length) leerFicheros(e.target.files); e.target.value=""; });
+/* Abre um ficheiro. Os ficheiros de TEXTO (CSV/TXT) são lidos por nós:
+   - codificação: UTF-8 se for válido, senão Windows-1252 (antes os acentos de um CSV em UTF-8 estragavam-se);
+   - as datas ficam EXATAMENTE como estão escritas (antes «10/01/2026» era lido à americana, como 1 de outubro);
+   - só viram número os valores escritos como número simples (1234.56); códigos com zeros à esquerda ficam texto. */
+function lerLivro(buf, nome){
+  const u8=new Uint8Array(buf);
+  const zip=u8[0]===0x50&&u8[1]===0x4B, ole=u8[0]===0xD0&&u8[1]===0xCF&&u8[2]===0x11&&u8[3]===0xE0;
+  const ehTexto=!zip&&!ole&&/\.(csv|txt|tsv|tab|prn)$/i.test(nome||"");
+  if(!ehTexto) return XLSX.read(buf,{type:"array",cellDates:true,dense:true});
+  let txt;
+  if(u8[0]===0xFF&&u8[1]===0xFE) txt=new TextDecoder("utf-16le").decode(u8.subarray(2));
+  else if(u8[0]===0xFE&&u8[1]===0xFF) txt=new TextDecoder("utf-16be").decode(u8.subarray(2));
+  else{
+    const semBom=(u8[0]===0xEF&&u8[1]===0xBB&&u8[2]===0xBF)?u8.subarray(3):u8;
+    try{ txt=new TextDecoder("utf-8",{fatal:true}).decode(semBom); }
+    catch(e){ txt=new TextDecoder("windows-1252").decode(semBom); }
+  }
+  const wb=XLSX.read(txt,{type:"string",raw:true,dense:true});
+  const NUM=/^[+-]?(?:0|[1-9]\d{0,14})(?:\.\d+)?$/;            // número simples, sem zeros à esquerda
+  for(const sn of (wb.SheetNames||[])){
+    const ws=wb.Sheets[sn], data=ws&&ws["!data"]; if(!data) continue;
+    for(const row of data){ if(!row) continue;
+      for(const c of row){
+        if(!c||c.t!=="s"||typeof c.v!=="string") continue;
+        const v=c.v.trim();
+        if(NUM.test(v)){ c.t="n"; c.v=Number(v); delete c.w; }
+      }
+    }
+  }
+  return wb;
+}
 async function leerFicheros(lista){
   const files=[...lista];
   const prog=document.getElementById("progress");
   const ptxt=document.getElementById("progress-txt");
+  const falhados=[];
   for(let i=0;i<files.length;i++){
     if(files.length>1){
       prog.classList.remove("hidden");
@@ -2199,11 +2324,14 @@ async function leerFicheros(lista){
     }
     try{
       const buf=await files[i].arrayBuffer();
-      const wb=XLSX.read(buf,{type:"array",cellDates:true,dense:true});
+      if(!buf.byteLength) throw new Error("empty file");
+      const wb=lerLivro(buf,files[i].name);
+      if(!wb||!wb.SheetNames||!wb.SheetNames.length) throw new Error("no sheets");
       addFile(wb,files[i].name,false);
-    }catch(err){ console.error("Erro em",files[i].name,err); }
+    }catch(err){ console.error("Erro em",files[i].name,err); falhados.push(files[i].name); }
   }
   prog.classList.add("hidden");
+  if(falhados.length) avisoErro(plain("errFile").replace("{n}",falhados.length).replace("{f}",falhados.join(", ")), "", "");
 }
 function ajustarFundoBoot(){
   const st=document.getElementById("__bootstyle"); if(!st) return;
@@ -2275,7 +2403,7 @@ function sincronizarAccao(){
 document.getElementById("run").addEventListener("click",()=>{
   if(!FILES.length){ return; }
   const cfg=document.getElementById("run-cfg");
-  const val=id=>{ const s=document.getElementById(id); return s?s.options[s.selectedIndex].textContent:""; };
+  const val=id=>{ const s=document.getElementById(id); return escH(s&&s.selectedIndex>=0?s.options[s.selectedIndex].textContent:""); };
   const nF=new Set(FILES.map(e=>e.filename)).size;
   let linhas=`<b>${t("runFiles")}:</b> ${nF} · <b>${t("runSheets")}:</b> ${FILES.length}<br>`
     +`<b>${plain("lblAction")}:</b> ${val("action")}`;
@@ -2319,9 +2447,9 @@ function pintarListaSistemas(){
   s+= ids.length ? ids.map(id=>{
         const c=CUSTOM[id];
         const cols=c.mode==="two"?`${c.deb} / ${c.cre}`:c.valor;
-        return `<div class="syrow"><div style="min-width:0"><b>${c.nome}</b>
-          <div class="muted" style="font-size:11.5px">${cols} · ${c.fecha}</div></div>
-          <button class="btn ghost del" data-del="${id}">${ICO_LIXO} <span>${t("sysDelete")}</span></button></div>`;
+        return `<div class="syrow"><div style="min-width:0"><b>${escH(c.nome)}</b>
+          <div class="muted" style="font-size:11.5px">${escH(cols)} · ${escH(c.fecha)}</div></div>
+          <button class="btn ghost del" data-del="${escH(id)}">${ICO_LIXO} <span>${t("sysDelete")}</span></button></div>`;
       }).join("")
     : `<div class="muted" style="font-size:12.5px">${t("sysEmpty")}</div>`;
   box.innerHTML=s;

@@ -1,0 +1,10 @@
+Bibliotecas e tipo de letra que o Conciliador de Contas usa.
+Estão aqui dentro para a app não depender da internet. Não mudes os nomes.
+
+xlsx.full.min.js              SheetJS 0.20.3   (Apache-2.0)  ler Excel/CSV
+jszip.min.js                  JSZip 3.10.1     (MIT)         criar o Excel descarregado
+instrument-sans-latin.woff2   Instrument Sans  (OFL)         tipo de letra
+instrument-sans-latin-ext.woff2                              tipo de letra (latim estendido)
+OFL.txt                                                      licença do tipo de letra
+
+SheetJS passou de 0.18.5 para 0.20.3 em 19/12/2026: corrige CVE-2023-30533 e CVE-2024-22363.
